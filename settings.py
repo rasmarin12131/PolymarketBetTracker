@@ -3,7 +3,7 @@ TELEGRAM_BOT_TOKEN = "8527392347:AAHH1jL1vTgcg1l7SNY32wCPoHHkc0jv4sk"
 
 # Your Telegram Chat ID (you'll need to get this by messaging the bot and checking)
 # You can get it by messaging @userinfobot on Telegram
-TELEGRAM_CHAT_ID = None  # Set your chat ID here (e.g., 123456789)
+TELEGRAM_CHAT_ID = 1056447892  # Set your chat ID here (e.g., 123456789)
 
 # Tracking Configuration
 CHECK_INTERVAL_SECONDS = 60  # How often to check for odds changes (in seconds)

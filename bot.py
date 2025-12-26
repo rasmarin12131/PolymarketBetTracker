@@ -153,27 +153,31 @@ class PolymarketTracker:
             if not old_market:
                 continue
 
-            # Compare prices
-            for i, (old_price, new_price) in enumerate(zip(old_market['prices'], new_market['prices'])):
-                change = new_price - old_price
+            # Check if any price changed significantly
+            has_significant_change = False
+            for old_price, new_price in zip(old_market['prices'], new_market['prices']):
+                if abs(new_price - old_price) >= settings.MIN_ODDS_CHANGE:
+                    has_significant_change = True
+                    break
 
-                if abs(change) >= settings.MIN_ODDS_CHANGE:
-                    outcome_name = new_market['outcomes'][i] if i < len(new_market['outcomes']) else f"Outcome {i+1}"
-                    direction = "+" if change > 0 else ""
+            if has_significant_change:
+                # Format grouped odds: 70/30 → → → 71/29
+                old_odds_str = '/'.join([f"{int(p)}" for p in old_market['prices']])
+                new_odds_str = '/'.join([f"{int(p)}" for p in new_market['prices']])
 
-                    message = (
-                        f"<b>Odds Change Alert!</b>\n\n"
-                        f"<b>Event:</b> {new_odds['title']}\n"
-                        f"<b>Market:</b> {new_market['market_name']}\n"
-                        f"<b>Outcome:</b> {outcome_name}\n\n"
-                        f"<b>Old odds:</b> {old_price}%\n"
-                        f"<b>New odds:</b> {new_price}%\n"
-                        f"<b>Change:</b> {direction}{change:.2f}%\n\n"
-                        f"<a href='https://polymarket.com/event/{slug}'>View on Polymarket</a>"
-                    )
+                # Console output in grouped format
+                print(f"{new_market['market_name']}:{old_odds_str} → → → {new_odds_str}")
 
-                    self.send_notification(message)
-                    print(f"Odds changed for {new_odds['title']}: {outcome_name} {old_price}% -> {new_price}% ({direction}{change:.2f}%)")
+                # Telegram notification with grouped format
+                message = (
+                    f"<b>Odds Change Alert!</b>\n\n"
+                    f"<b>Event:</b> {new_odds['title']}\n"
+                    f"<b>Market:</b> {new_market['market_name']}\n\n"
+                    f"<b>{old_odds_str}</b> → → → <b>{new_odds_str}</b>\n\n"
+                    f"<a href='https://polymarket.com/event/{slug}'>View on Polymarket</a>"
+                )
+
+                self.send_notification(message)
 
     def run(self):
         """Run the tracker with scheduled checks."""
