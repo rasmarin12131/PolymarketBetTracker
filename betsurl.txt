@@ -1,0 +1,5 @@
+# Add Polymarket event URLs to track (one per line)
+# Example:
+# https://polymarket.com/event/will-trump-win-2024
+# https://polymarket.com/event/bitcoin-100k-2024
+
